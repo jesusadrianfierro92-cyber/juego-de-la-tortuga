@@ -250,11 +250,7 @@
     padding: 8px 14px 9px;
     line-height: 1.15;
   }
-  #arMode .brand .brand-title {
-    margin: 0; font-family: "Baloo 2", "Nunito", sans-serif;
-    font-size: 1.05rem; font-weight: 800; letter-spacing: .01em;
-  }
-  #arMode .brand p { margin: 1px 0 0; font-size: .72rem; font-weight: 700; color: #a7f3d0; }
+  #arMode .brand p { margin: 0; font-size: .72rem; font-weight: 700; color: #a7f3d0; }
   #arMode .hud-tools { margin-left: auto; display: flex; gap: 8px; pointer-events: auto; }
   #arMode .tool-btn {
     width: 48px; height: 48px; min-height: 48px;
@@ -445,7 +441,6 @@
 
   @media (min-width: 720px) {
     #arMode .intro { align-items: center; }
-    #arMode .brand .brand-title { font-size: 1.2rem; }
     #arMode .action-btn { min-width: 76px; font-size: .88rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -553,7 +548,7 @@
   </div>
 </main>
 <!-- ===== Modo realidad aumentada: la tortuga 3D en el mundo real, sin salir del juego ===== -->
-<div id="arMode" hidden aria-label="Tortuga en realidad aumentada">
+<div id="arMode" hidden aria-label="Interactuar en el mundo real">
 <div id="arStage">
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="scene"></canvas>
@@ -563,7 +558,6 @@
 
   <div class="hud-top">
     <div class="brand">
-      <p class="brand-title">Tortuga en realidad aumentada</p>
       <p>Desarrollado por Adrián Fierro</p>
     </div>
     <div class="hud-tools">
@@ -571,7 +565,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <button class="tool-btn" id="xrBtn" aria-label="Colocar en mi espacio con tracking" title="Colocar en mi espacio (tracking)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>
       </button>
       <button class="tool-btn" id="arSoundBtn" aria-label="Silenciar sonido" title="Sonido">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="snd-waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
@@ -626,7 +620,6 @@
       <h2>Tu tortuga, <span class="mint">en tu mundo</span></h2>
       <p>Activa la cámara y tu tortuga impresa en 3D aparecerá en 3D caminando sobre tu mesa o tu piso. Con tracking se quedará fija en el mismo lugar aunque muevas la cámara o camines alrededor de ella.</p>
       <button class="btn-primary" id="startXRBtn" style="display:none">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/></svg>
         Colocar en mi espacio (tracking)
       </button>
       <button class="btn-primary" id="startCamBtn">
