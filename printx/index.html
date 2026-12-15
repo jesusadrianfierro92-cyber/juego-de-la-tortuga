@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRINTX · Impresión 3D y sublimación</title>
+<meta name="description" content="PRINTX: impresiones 3D, llaveros y artículos de sublimación personalizados. Consulta el catálogo y haz tu pedido en línea.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: linear-gradient(180deg, #7a7f85, #565b61); color: #fff8f0; min-height: 100vh; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 56px; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header img.logo { width: min(340px, 82%); height: auto; }
+  .lema { color: #e8e2da; font-size: 17px; margin-top: 10px; }
+  .hero { text-align: center; margin: 26px auto 8px; max-width: 680px; }
+  .hero h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.15; }
+  .hero p { color: #e8e2da; margin-top: 10px; font-size: 16px; }
+  .cta { display: inline-block; margin-top: 20px; padding: 15px 30px; border-radius: 14px; background: #3e2a1c; color: #fff; font-weight: 800; font-size: 17px; text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  h2 { font-size: 24px; margin: 40px 0 16px; text-align: center; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .chip { padding: 9px 16px; border-radius: 999px; border: 1.5px solid #a97c50; background: #6f4e37; color: #fff8f0; cursor: pointer; font-weight: 700; font-size: 14px; }
+  .chip.sel { background: #3e2a1c; border-color: #f0c297; }
+  .productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .producto { background: #6f4e37; border-radius: 18px; padding: 18px; box-shadow: 0 3px 16px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+  .producto .foto { background: #fdf6ee; border-radius: 14px; height: 150px; display: flex; align-items: center; justify-content: center; font-size: 72px; overflow: hidden; margin-bottom: 12px; }
+  .producto .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .producto .cat { font-size: 12px; font-weight: 700; color: #f0c297; text-transform: uppercase; letter-spacing: .5px; }
+  .producto h3 { font-size: 18px; margin: 4px 0; }
+  .producto p { font-size: 14.5px; color: #f3e7d8; margin-bottom: 12px; flex: 1; }
+  .producto .precio { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+  .producto a.pedir { text-align: center; padding: 13px; border-radius: 12px; background: #3e2a1c; color: #fff; font-weight: 800; text-decoration: none; }
+  .pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .paso { background: rgba(111,78,55,.85); border-radius: 18px; padding: 20px; text-align: center; }
+  .paso .num { width: 42px; height: 42px; margin: 0 auto 10px; border-radius: 50%; background: #3e2a1c; color: #f0c297; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; }
+  .paso p { color: #f3e7d8; font-size: 15px; margin-top: 6px; }
+  .vacio { text-align: center; color: #e8e2da; padding: 36px 0; grid-column: 1 / -1; }
+  footer { text-align: center; color: #d8d2c9; font-size: 14px; margin-top: 48px; }
+  footer img { width: 150px; height: auto; opacity: .9; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="https://drive.google.com/thumbnail?id=1OA9knLcVS517BUiaDIXq3kHB-7vgU-J6&sz=w800" alt="PRINTX">
+    <p class="lema">Impresión 3D y sublimación personalizada</p>
+  </header>
+
+  <section class="hero">
+    <h1>Impresiones 3D, llaveros y sublimación hechos a tu medida</h1>
+    <p>Consulta el catálogo, elige tu producto o sube tu archivo STL o tu imagen, y nosotros lo hacemos realidad.</p>
+    <a class="cta" href="https://script.google.com/macros/s/AKfycbzisZQVXENaUlMFHbAR9k_dRuOMqzJzBx9qav4WtXw40ny_GABMn4dYzIhtrh-Ep7u95A/exec">Haz tu pedido</a>
+  </section>
+
+  <h2>Catálogo</h2>
+  <div class="filtros" id="filtros"></div>
+  <div class="productos" id="productos"><div class="vacio">Cargando productos…</div></div>
+
+  <h2>¿Cómo pedir?</h2>
+  <div class="pasos">
+    <div class="paso"><div class="num">1</div><strong>Elige o imagina</strong>
+      <p>Escoge un producto del catálogo o cuéntanos tu idea: una figura, un llavero, un termo…</p></div>
+    <div class="paso"><div class="num">2</div><strong>Déjanos tus datos</strong>
+      <p>En el formulario de pedidos, sube tu archivo STL o tu imagen y dinos para cuándo lo necesitas.</p></div>
+    <div class="paso"><div class="num">3</div><strong>Te contactamos</strong>
+      <p>Te escribimos por WhatsApp para cotizar y confirmar. Podría demorar según la demanda de PRINTX.</p></div>
+  </div>
+
+  <footer>
+    <img src="https://drive.google.com/thumbnail?id=1OA9knLcVS517BUiaDIXq3kHB-7vgU-J6&sz=w800" alt="PRINTX">
+    <p>PRINTX · Impresión 3D y sublimación</p>
+  </footer>
+</div>
+
+<script>
+  var FORM = 'https://script.google.com/macros/s/AKfycbzisZQVXENaUlMFHbAR9k_dRuOMqzJzBx9qav4WtXw40ny_GABMn4dYzIhtrh-Ep7u95A/exec';
+  var productos = [], filtro = 'Todos';
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function precioTxt(p) {
+    return isNaN(Number(p.precio)) || p.precio === '' ? esc(p.precio) : '$' + Number(p.precio).toLocaleString('es-MX');
+  }
+  function pintar() {
+    var cats = ['Todos'];
+    productos.forEach(function (p) { if (cats.indexOf(p.categoria) === -1) cats.push(p.categoria); });
+    var fc = document.getElementById('filtros');
+    fc.innerHTML = '';
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (filtro === c ? ' sel' : '');
+      b.textContent = c;
+      b.onclick = function () { filtro = c; pintar(); };
+      fc.appendChild(b);
+    });
+    var cont = document.getElementById('productos');
+    var ps = filtro === 'Todos' ? productos : productos.filter(function (p) { return p.categoria === filtro; });
+    if (!ps.length) { cont.innerHTML = '<div class="vacio">Pronto habrá productos aquí.</div>'; return; }
+    cont.innerHTML = '';
+    ps.forEach(function (p) {
+      var div = document.createElement('div');
+      div.className = 'producto';
+      var foto = /^https?:\/\//.test(p.imagen)
+        ? '<img src="' + esc(p.imagen) + '" alt="' + esc(p.nombre) + '">'
+        : esc(p.imagen || '🛍️');
+      var tipo = p.categoria === 'Impresiones 3D' ? '3d' : 'sub';
+      var etiqueta = p.nombre + (p.precio !== '' ? ' (' + (isNaN(Number(p.precio)) ? p.precio : '$' + p.precio) + ')' : '');
+      var link = FORM + '?producto=' + encodeURIComponent(etiqueta) + '&tipo=' + tipo;
+      div.innerHTML = '<div class="foto">' + foto + '</div>' +
+        '<div class="cat">' + esc(p.categoria) + '</div>' +
+        '<h3>' + esc(p.nombre) + '</h3><p>' + esc(p.descripcion) + '</p>' +
+        '<div class="precio">' + precioTxt(p) + '</div>' +
+        '<a class="pedir" href="' + link + '">Pedir este</a>';
+      cont.appendChild(div);
+    });
+  }
+  fetch(FORM + '?vista=productos')
+    .then(function (r) { return r.json(); })
+    .then(function (ps) { productos = ps; pintar(); })
+    .catch(function () {
+      document.getElementById('productos').innerHTML =
+        '<div class="vacio">No se pudo cargar el catálogo. <a href="' + FORM + '" style="color:#f0c297;font-weight:700;">Ver la tienda y pedir aquí</a></div>';
+    });
+</script>
+</body>
+</html>
