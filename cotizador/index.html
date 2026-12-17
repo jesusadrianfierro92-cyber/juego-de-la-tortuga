@@ -309,7 +309,7 @@
       <!-- 4 COSTOS -->
       <section class="card">
         <h2><span class="num">4</span> Costos y ganancia</h2>
-        <p class="hint">Ajusta estos valores a tu negocio. Ya vienen con números razonables para empezar a cotizar en México.</p>
+        <p class="hint">Ajusta estos valores a tu negocio. Ya vienen con números razonables para empezar a cotizar en México. Tus precios de bobina, margen y costos se guardan en este celular o computadora, así que la próxima vez que abras el cotizador ya estarán como los dejaste.</p>
         <div class="grid2">
           <div>
             <div class="range-head">
@@ -367,6 +367,8 @@
           <p class="formula mt">
             El consumo de 120 W es un promedio típico imprimiendo PLA (la fuente de la AD5X es de 650 W, pero eso es el máximo al calentar, no lo que gasta todo el tiempo). El cargo de $15/h por uso de la impresora cubre desgaste, boquillas, placa PEI y recuperar lo que costó la máquina; súbelo si quieres cobrar más por hora de máquina.
           </p>
+          <button type="button" class="btn ghost mt" id="resetSettings">Restablecer precios y costos de fábrica</button>
+          <div class="copied" id="settingsMsg"></div>
         </details>
         <details class="advanced">
           <summary>¿Cómo se estima el peso desde las medidas?</summary>
@@ -453,6 +455,40 @@
   var state = { material:MATERIALS[0], colors:1, shape:"figura", unit:"mm", timeMode:"pieza" };
   var last = null;
 
+  /* Tus precios y costos se guardan en este dispositivo (localStorage),
+     para no volver a teclearlos cada vez que abres el cotizador. */
+  var SETTINGS_KEY = "printx-cotizador-ajustes-v1";
+  var settings = { materials:{}, fields:{} };
+  try{
+    var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+    if(savedSettings && typeof savedSettings === "object"){
+      if(savedSettings.materials) settings.materials = savedSettings.materials;
+      if(savedSettings.fields) settings.fields = savedSettings.fields;
+    }
+  }catch(e){}
+  function materialSettings(m){
+    var s = settings.materials[m.id] || {};
+    return {
+      spool: isFinite(parseFloat(s.spool)) && parseFloat(s.spool) > 0 ? parseFloat(s.spool) : m.spool,
+      grams: isFinite(parseFloat(s.grams)) && parseFloat(s.grams) > 0 ? parseFloat(s.grams) : 1000,
+      watts: isFinite(parseFloat(s.watts)) && parseFloat(s.watts) > 0 ? parseFloat(s.watts) : m.watts
+    };
+  }
+  function saveSettings(){
+    try{
+      settings.materials[state.material.id] = {
+        spool: $("spoolPrice").value, grams: $("spoolGrams").value, watts: $("watts").value
+      };
+      ["margin","machineRate","kwh","laborMin","laborRate","minCharge","roundTo"].forEach(function(id){
+        settings.fields[id] = $(id).value;
+      });
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      var card = matBox && matBox.querySelector('[data-id="' + state.material.id + '"] .price');
+      if(card && parseFloat($("spoolPrice").value) > 0)
+        card.textContent = fmtMXN.format(parseFloat($("spoolPrice").value)) + " / kg aprox.";
+    }catch(e){}
+  }
+
   function $(id){ return document.getElementById(id); }
   function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
   var fmtMXN = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0});
@@ -473,7 +509,7 @@
     b.innerHTML = '<span class="name"></span><span class="meta"></span><span class="price"></span>';
     b.querySelector(".name").textContent = m.name;
     b.querySelector(".meta").textContent = m.meta;
-    b.querySelector(".price").textContent = fmtMXN.format(m.spool) + " / kg aprox.";
+    b.querySelector(".price").textContent = fmtMXN.format(materialSettings(m).spool) + " / kg aprox.";
     b.addEventListener("click", function(){ selectMaterial(m); });
     matBox.appendChild(b);
   });
@@ -482,8 +518,10 @@
     Array.prototype.forEach.call(matBox.children, function(el){
       el.setAttribute("aria-pressed", el.dataset.id === m.id ? "true" : "false");
     });
-    $("spoolPrice").value = m.spool;
-    $("watts").value = m.watts;
+    var ms = materialSettings(m);
+    $("spoolPrice").value = ms.spool;
+    $("spoolGrams").value = ms.grams;
+    $("watts").value = ms.watts;
     var note = $("matNote");
     if(m.warn){ note.textContent = m.warn; note.className = "note warn show"; }
     else { note.textContent = ""; note.className = "note warn"; }
@@ -754,6 +792,34 @@
    "laborRate","extras","minCharge","roundTo"].forEach(function(id){
     $(id).addEventListener("input", calc);
     $(id).addEventListener("change", calc);
+  });
+
+  /* Aplicar tus costos guardados y guardar cada cambio */
+  ["margin","machineRate","kwh","laborMin","laborRate","minCharge","roundTo"].forEach(function(id){
+    if(settings.fields[id] !== undefined && settings.fields[id] !== "") $(id).value = settings.fields[id];
+  });
+  var initialMs = materialSettings(state.material);
+  $("spoolPrice").value = initialMs.spool;
+  $("spoolGrams").value = initialMs.grams;
+  $("watts").value = initialMs.watts;
+  ["spoolPrice","spoolGrams","watts","margin","machineRate","kwh","laborMin",
+   "laborRate","minCharge","roundTo"].forEach(function(id){
+    $(id).addEventListener("input", saveSettings);
+    $(id).addEventListener("change", saveSettings);
+  });
+  $("resetSettings").addEventListener("click", function(){
+    settings = { materials:{}, fields:{} };
+    try{ localStorage.removeItem(SETTINGS_KEY); }catch(e){}
+    $("margin").value = 50; $("machineRate").value = 15; $("kwh").value = 2;
+    $("laborMin").value = 10; $("laborRate").value = 90; $("minCharge").value = 50;
+    $("roundTo").value = 5;
+    Array.prototype.forEach.call(matBox.children, function(el){
+      var m = MATERIALS.filter(function(x){ return x.id === el.dataset.id; })[0];
+      el.querySelector(".price").textContent = fmtMXN.format(m.spool) + " / kg aprox.";
+    });
+    selectMaterial(state.material);
+    $("settingsMsg").textContent = "Precios y costos restablecidos.";
+    setTimeout(function(){ $("settingsMsg").textContent = ""; }, 3500);
   });
 
   calc();
