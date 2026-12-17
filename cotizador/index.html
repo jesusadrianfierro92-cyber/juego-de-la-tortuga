@@ -178,6 +178,18 @@
   @media (max-width:920px){.mobilebar{display:flex}}
   footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
   footer a{color:var(--accent);font-weight:700}
+  #printQuote{display:none}
+  @media print{
+    body>*{display:none!important}
+    #printQuote{display:block!important;font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px}
+    #printQuote h1{font-size:26px;margin:0 0 4px}
+    #printQuote .tag{color:#666;margin:0 0 20px}
+    #printQuote table{width:100%;border-collapse:collapse;margin:16px 0}
+    #printQuote td{padding:8px 4px;border-bottom:1px solid #ddd;font-size:15px}
+    #printQuote td:first-child{color:#555;width:45%}
+    #printQuote .total{font-size:22px;font-weight:bold;text-align:right;margin-top:16px}
+    #printQuote .note{color:#666;font-size:12px;margin-top:24px}
+  }
 </style>
 </head>
 <body>
@@ -228,6 +240,10 @@
         <h2><span class="num">2</span> Medidas de la pieza</h2>
         <p class="hint">Lo que abarca el modelo: largo × ancho × alto. El volumen de impresión de la AD5X es de 220 × 220 × 220 mm; si la pieza no cabe, te aviso.</p>
         <div>
+          <label class="field" for="clientName">Nombre del cliente (opcional, sale en la cotización y en el PDF)</label>
+          <input type="text" id="clientName" placeholder="Ej. Alejandro Del Alto" autocomplete="off">
+        </div>
+        <div class="mt">
           <label class="field" for="pieceName">Nombre de la pieza (opcional, sale en la cotización)</label>
           <input type="text" id="pieceName" placeholder="Ej. Figura de dragón, llavero con nombre…" autocomplete="off">
         </div>
@@ -414,6 +430,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
           Copiar cotización para el cliente
         </button>
+        <button type="button" class="btn ghost" id="pdfClient">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          Descargar cotización en PDF
+        </button>
         <a class="btn ghost" id="waLink" href="#" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           Enviarla por WhatsApp
@@ -425,6 +445,7 @@
   </div>
 </div>
 
+<div id="printQuote"></div>
 <div class="mobilebar">
   <div>
     <div class="ml">Precio sugerido</div>
@@ -741,7 +762,9 @@
   function clientText(){
     var l = last; if(!l) return "";
     var lines = [];
+    var client = $("clientName").value.trim();
     lines.push("Cotización de impresión 3D" + (l.name ? ": " + l.name : ""));
+    if(client) lines.push("• Cliente: " + client);
     lines.push("• Material: " + state.material.name + (state.colors > 1 ? " (" + state.colors + " colores)" : ""));
     lines.push("• Medidas: " + Math.round(l.dx) + " × " + Math.round(l.dy) + " × " + Math.round(l.dz) + " mm");
     if(l.qty > 1) lines.push("• Cantidad: " + l.qty + " piezas");
@@ -755,7 +778,7 @@
   function internalText(){
     var l = last; if(!l) return "";
     return [
-      "Desglose interno — " + (l.name || "pieza") + " en " + state.material.name,
+      "Desglose interno — " + (l.name || "pieza") + " en " + state.material.name + ($("clientName").value.trim() ? " · Cliente: " + $("clientName").value.trim() : ""),
       "Medidas: " + Math.round(l.dx) + " × " + Math.round(l.dy) + " × " + Math.round(l.dz) + " mm · " + l.qty + " pza(s) · " + state.colors + " color(es)",
       "Peso por pieza: " + fmtG(l.gramsPiece) + " (" + l.weightSource + ") · filamento total con desperdicio: " + fmtG(l.gramsTotal),
       "Tiempo total: " + fmtTime(l.totalHours),
@@ -784,10 +807,33 @@
   }
   $("copyClient").addEventListener("click", function(){ copyText(clientText(), "Cotización copiada, lista para pegar en WhatsApp."); });
   $("copyClientMobile").addEventListener("click", function(){ copyText(clientText(), "Cotización copiada, lista para pegar en WhatsApp."); });
+  $("pdfClient").addEventListener("click", function(){
+    var l = last; if(!l) return;
+    var client = $("clientName").value.trim();
+    var fecha = new Date().toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
+    var rows = "";
+    if(client) rows += "<tr><td>Cliente</td><td>" + client + "</td></tr>";
+    if(l.name) rows += "<tr><td>Pieza</td><td>" + l.name + "</td></tr>";
+    rows += "<tr><td>Material</td><td>" + state.material.name + (state.colors > 1 ? " (" + state.colors + " colores)" : "") + "</td></tr>";
+    rows += "<tr><td>Medidas</td><td>" + Math.round(l.dx) + " × " + Math.round(l.dy) + " × " + Math.round(l.dz) + " mm</td></tr>";
+    if(l.qty > 1) rows += "<tr><td>Cantidad</td><td>" + l.qty + " piezas</td></tr>";
+    rows += "<tr><td>Tiempo de impresión aprox.</td><td>" + fmtTime(l.totalHours) + "</td></tr>";
+    if(l.qty > 1) rows += "<tr><td>Precio por pieza</td><td>" + fmtMXN.format(l.price/l.qty) + " MXN</td></tr>";
+    $("printQuote").innerHTML =
+      "<h1>PRINTX</h1><p class='tag'>Impresión 3D y sublimación personalizada · Cotización del " + fecha + "</p>" +
+      "<table>" + rows + "</table>" +
+      "<div class='total'>Precio total: " + fmtMXN.format(l.price) + " MXN</div>" +
+      (!l.fits ? "<p class='note'>Nota: la pieza pasa del tamaño de la impresora (220 mm), se imprimiría en partes y se pegaría.</p>" : "") +
+      "<p class='note'>El precio puede variar si cambia el tamaño, el color o el diseño. Gracias por tu preferencia.</p>";
+    var oldTitle = document.title;
+    document.title = "Cotización PRINTX" + (client ? " - " + client : "");
+    window.print();
+    setTimeout(function(){ document.title = oldTitle; }, 500);
+  });
   $("copyInternal").addEventListener("click", function(){ copyText(internalText(), "Desglose interno copiado."); });
 
   /* ---------- Escuchar cambios ---------- */
-  ["pieceName","spoolPrice","spoolGrams","dimX","dimY","dimZ","slicerGrams","infill",
+  ["clientName","pieceName","spoolPrice","spoolGrams","dimX","dimY","dimZ","slicerGrams","infill",
    "hours","minutes","qty","margin","waste","machineRate","watts","kwh","laborMin",
    "laborRate","extras","minCharge","roundTo"].forEach(function(id){
     $(id).addEventListener("input", calc);
