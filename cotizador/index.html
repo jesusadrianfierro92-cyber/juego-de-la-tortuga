@@ -208,6 +208,20 @@
 
   <div class="layout">
     <div>
+      <!-- DATOS DEL CLIENTE -->
+      <section class="card">
+        <h2><span class="num">★</span> Datos del cliente</h2>
+        <p class="hint">Escribe aquí el nombre de tu cliente y su número de contacto. Aparecen en su cotización en PDF y en el mensaje de WhatsApp.</p>
+        <div>
+          <label class="field" for="clientName">Nombre del cliente</label>
+          <input type="text" id="clientName" placeholder="Ej. Alejandro Del Alto" autocomplete="off">
+        </div>
+        <div class="mt">
+          <label class="field" for="clientPhone">Número de contacto (WhatsApp)</label>
+          <input type="tel" id="clientPhone" placeholder="Ej. 55 1234 5678" autocomplete="off" inputmode="tel">
+        </div>
+      </section>
+
       <!-- 1 MATERIAL -->
       <section class="card">
         <h2><span class="num">1</span> Material</h2>
@@ -240,14 +254,6 @@
         <h2><span class="num">2</span> Medidas de la pieza</h2>
         <p class="hint">Lo que abarca el modelo: largo × ancho × alto. El volumen de impresión de la AD5X es de 220 × 220 × 220 mm; si la pieza no cabe, te aviso.</p>
         <div>
-          <label class="field" for="clientName">Nombre del cliente (opcional, sale en la cotización y en el PDF)</label>
-          <input type="text" id="clientName" placeholder="Ej. Alejandro Del Alto" autocomplete="off">
-        </div>
-        <div class="mt">
-          <label class="field" for="clientPhone">Número de contacto del cliente (WhatsApp, sale en su cotización)</label>
-          <input type="tel" id="clientPhone" placeholder="Ej. 55 1234 5678" autocomplete="off" inputmode="tel">
-        </div>
-        <div class="mt">
           <label class="field" for="pieceName">Nombre de la pieza (opcional, sale en la cotización)</label>
           <input type="text" id="pieceName" placeholder="Ej. Figura de dragón, llavero con nombre…" autocomplete="off">
         </div>
