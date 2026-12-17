@@ -244,6 +244,10 @@
           <input type="text" id="clientName" placeholder="Ej. Alejandro Del Alto" autocomplete="off">
         </div>
         <div class="mt">
+          <label class="field" for="clientPhone">Número de contacto del cliente (WhatsApp, sale en su cotización)</label>
+          <input type="tel" id="clientPhone" placeholder="Ej. 55 1234 5678" autocomplete="off" inputmode="tel">
+        </div>
+        <div class="mt">
           <label class="field" for="pieceName">Nombre de la pieza (opcional, sale en la cotización)</label>
           <input type="text" id="pieceName" placeholder="Ej. Figura de dragón, llavero con nombre…" autocomplete="off">
         </div>
@@ -755,7 +759,9 @@
       (minApplied ? " + cargo mínimo" : "") + '</span></td><td>' + fmtMXN2.format(gain) + "</td></tr>";
     $("breakdown").innerHTML = html;
 
-    $("waLink").href = "https://wa.me/?text=" + encodeURIComponent(clientText());
+    var digits = $("clientPhone").value.replace(/\D/g, "");
+    if(digits.length === 10) digits = "52" + digits;
+    $("waLink").href = "https://wa.me/" + (digits.length >= 12 ? digits : "") + "?text=" + encodeURIComponent(clientText());
   }
 
   /* ---------- Textos para copiar ---------- */
@@ -765,6 +771,8 @@
     var client = $("clientName").value.trim();
     lines.push("Cotización de impresión 3D" + (l.name ? ": " + l.name : ""));
     if(client) lines.push("• Cliente: " + client);
+    var phone = $("clientPhone").value.trim();
+    if(phone) lines.push("• Contacto: " + phone);
     lines.push("• Material: " + state.material.name + (state.colors > 1 ? " (" + state.colors + " colores)" : ""));
     lines.push("• Medidas: " + Math.round(l.dx) + " × " + Math.round(l.dy) + " × " + Math.round(l.dz) + " mm");
     if(l.qty > 1) lines.push("• Cantidad: " + l.qty + " piezas");
@@ -813,6 +821,8 @@
     var fecha = new Date().toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
     var rows = "";
     if(client) rows += "<tr><td>Cliente</td><td>" + client + "</td></tr>";
+    var phone = $("clientPhone").value.trim();
+    if(phone) rows += "<tr><td>Contacto</td><td>" + phone + "</td></tr>";
     if(l.name) rows += "<tr><td>Pieza</td><td>" + l.name + "</td></tr>";
     rows += "<tr><td>Material</td><td>" + state.material.name + (state.colors > 1 ? " (" + state.colors + " colores)" : "") + "</td></tr>";
     rows += "<tr><td>Medidas</td><td>" + Math.round(l.dx) + " × " + Math.round(l.dy) + " × " + Math.round(l.dz) + " mm</td></tr>";
@@ -833,7 +843,7 @@
   $("copyInternal").addEventListener("click", function(){ copyText(internalText(), "Desglose interno copiado."); });
 
   /* ---------- Escuchar cambios ---------- */
-  ["clientName","pieceName","spoolPrice","spoolGrams","dimX","dimY","dimZ","slicerGrams","infill",
+  ["clientName","clientPhone","pieceName","spoolPrice","spoolGrams","dimX","dimY","dimZ","slicerGrams","infill",
    "hours","minutes","qty","margin","waste","machineRate","watts","kwh","laborMin",
    "laborRate","extras","minCharge","roundTo"].forEach(function(id){
     $(id).addEventListener("input", calc);
