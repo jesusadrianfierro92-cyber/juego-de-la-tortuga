@@ -396,6 +396,7 @@
             Ver hoja para imprimir / guardar en PDF
           </button>
         </div>
+        <div class="actions"><button type="button" class="btn primary" id="btnAprobado" style="background:#137a4a">✅ Pedido aprobado</button></div>
         <p class="toast" id="toast" role="status"></p>
       </section>
 
@@ -547,7 +548,7 @@
 
     ultimo = {
       producto:p.nombre, cantidad:cantidad, precioPieza:precioPieza, total:total,
-      anticipo:anticipo, descPct:descPct, urgenciaPct:urgenciaPct
+      anticipo:anticipo, descPct:descPct, urgenciaPct:urgenciaPct, costoProduccion:costoProduccion, gananciaTotal:gananciaTotal
     };
 
     // Encabezado de precio
@@ -702,6 +703,20 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
   }
 
+  $("btnAprobado").addEventListener("click", function(){
+    var u = ultimo; if(!u) return;
+    var cliente = $("cliente").value.trim(), contacto = $("contacto").value.trim();
+    if(!confirm("¿Guardar este pedido como APROBADO en tu base de datos?\nCliente: " + (cliente||"(sin nombre)") + "\nPrecio de venta: " + money(u.total) + " MXN\nTu ganancia: " + money(u.gananciaTotal,2))) return;
+    var btn = $("btnAprobado"); btn.disabled = true; btn.textContent = "Guardando…";
+    fetch("https://script.google.com/macros/s/AKfycbzLGHsYSHMfpvb4oiplHgA8pkbrF2t5vTgn_aJJxFaTVh8doNathzeEEll6WBC-Bnsc/exec", {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({
+      cliente:cliente, contacto:contacto, pieza:u.producto, material:"Sublimación",
+      cantidad:u.cantidad, costoProduccion:Math.round(u.costoProduccion*100)/100, precioVenta:u.total, ganancia:Math.round(u.gananciaTotal*100)/100
+    })}).then(function(){
+      btn.textContent = "✅ Pedido guardado";
+      $("toast").textContent = "Pedido aprobado guardado en tu base de datos. Tu ganancia ya se sumó al historial.";
+      setTimeout(function(){ btn.disabled=false; btn.textContent="✅ Pedido aprobado"; }, 4000);
+    }).catch(function(){ btn.disabled=false; btn.textContent="✅ Pedido aprobado"; alert("No se pudo guardar. Revisa tu conexión e inténtalo otra vez."); });
+  });
   $("btnCopy").addEventListener("click", function(){
     var texto = textoCotizacion().replace(/\*/g,"");
     function listo(){ mostrarToast("Cotización copiada. Pégala donde quieras."); }
